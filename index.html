@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Rifa</title>
+  <style>
+    :root{
+      --bg1:#0b1020;
+      --bg2:#121a33;
+      --card: rgba(255,255,255,0.10);
+      --card2: rgba(255,255,255,0.14);
+      --stroke: rgba(255,255,255,0.14);
+      --text:#f4f6ff;
+      --muted: rgba(244,246,255,0.72);
+      --accent:#7c5cff;
+      --accent2:#00d4ff;
+      --good:#34c759;
+      --shadow: 0 18px 60px rgba(0,0,0,0.35);
+    }
+
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--text);
+      min-height: 100vh;
+      background:
+        radial-gradient(900px 600px at 15% 10%, rgba(124,92,255,0.35), transparent 60%),
+        radial-gradient(700px 500px at 85% 30%, rgba(0,212,255,0.25), transparent 55%),
+        linear-gradient(160deg, var(--bg1), var(--bg2));
+    }
+
+    /* Topo */
+    header{
+      position: sticky;
+      top:0;
+      z-index: 5;
+      padding: 14px 12px;
+      background: rgba(10,14,30,0.55);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .topbar{
+      max-width: 880px;
+      margin: 0 auto;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 10px;
+    }
+    .brand{
+      display:flex;
+      align-items:baseline;
+      gap:10px;
+    }
+    .title{
+      font-size: 28px;
+      font-weight: 1000;
+      letter-spacing: 0.3px;
+    }
+    .subtitle{
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Campo opcional */
+    .keywordWrap{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px solid var(--stroke);
+      background: rgba(255,255,255,0.08);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+      min-width: min(420px, 54vw);
+      max-width: 520px;
+    }
+    .keywordWrap input{
+      border:none;
+      outline:none;
+      width:100%;
+      font-size:16px;
+      background: transparent;
+      color: var(--text);
+    }
+    .keywordWrap input::placeholder{ color: rgba(244,246,255,0.55); }
+    .keywordPreview{
+      font-family: ui-monospace, Menlo, Monaco, Consolas, "Courier New", monospace;
+      font-size: 16px;
+      color: rgba(244,246,255,0.75);
+      white-space: nowrap;
+      min-width: 20px;
+      text-align:right;
+      padding-left: 8px;
+      border-left: 1px solid rgba(255,255,255,0.12);
+    }
+
+    /* Conteúdo */
+    main{
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 18px 12px 110px;
+    }
+
+    .panel{
+      border: 1px solid rgba(255,255,255,0.10);
+      background: rgba(255,255,255,0.06);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .panelHeader{
+      padding: 14px 14px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 10px;
+      background: linear-gradient(90deg, rgba(124,92,255,0.15), rgba(0,212,255,0.10));
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .panelHeader .hint{
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .badge{
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(0,0,0,0.20);
+      color: rgba(244,246,255,0.85);
+    }
+
+    .list{
+      padding: 12px;
+      display:grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .row{
+      display:flex;
+      align-items:center;
+      gap: 10px;
+      padding: 10px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.10);
+      background: rgba(255,255,255,0.06);
+    }
+    .label{
+      width: 110px;
+      font-weight: 900;
+      color: rgba(244,246,255,0.88);
+    }
+    .row input{
+      flex:1;
+      padding: 12px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.14);
+      outline: none;
+      font-size: 16px;
+      color: var(--text);
+      background: rgba(0,0,0,0.20);
+    }
+    .row input::placeholder{ color: rgba(244,246,255,0.45); }
+
+    /* Botão "rodar" */
+    #spinBtn{
+      position: fixed;
+      left: 16px;
+      bottom: 16px;
+      padding: 14px 18px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.16);
+      background: linear-gradient(135deg, rgba(124,92,255,0.95), rgba(0,212,255,0.85));
+      color: #071022;
+      font-weight: 1000;
+      cursor:pointer;
+      display:none;
+      z-index: 10;
+      box-shadow: 0 18px 50px rgba(0,0,0,0.35);
+      transform: translateZ(0);
+    }
+    #spinBtn:active{ transform: scale(0.98); }
+    #spinBtn:disabled{ opacity:.6; cursor:not-allowed; }
+
+    /* Overlay */
+    #overlay{
+      position:fixed;
+      inset:0;
+      display:none;
+      z-index: 999999;
+      background:
+        radial-gradient(800px 500px at 20% 10%, rgba(124,92,255,0.30), transparent 60%),
+        radial-gradient(700px 500px at 85% 25%, rgba(0,212,255,0.22), transparent 55%),
+        rgba(0,0,0,0.55);
+      backdrop-filter: blur(8px);
+    }
+
+    #closeBtn{
+      position:fixed;
+      top: 12px;
+      right: 12px;
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(10,14,30,0.55);
+      color: var(--text);
+      font-weight: 1000;
+      font-size: 20px;
+      z-index: 1000000;
+    }
+
+    #overlayInner{
+      position:fixed;
+      inset:0;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      padding: 76px 16px 28px;
+      gap: 16px;
+    }
+
+    /* Moeda */
+    .coinWrap{
+      position: relative;
+      width: 230px;
+      height: 230px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+
+    .coin{
+      width: 210px;
+      height: 210px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fff2b8, #f7c94c 45%, #d99b1f 76%, #b67603 100%);
+      border: 10px solid rgba(120,75,0,0.22);
+      box-shadow: 0 30px 80px rgba(0,0,0,0.55);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      text-align:center;
+      padding: 18px;
+      transform: translateZ(0);
+    }
+    .coin::before{
+      content:"";
+      position:absolute;
+      width: 184px;
+      height: 184px;
+      border-radius: 50%;
+      border: 3px dashed rgba(120,75,0,0.35);
+      opacity: 0.65;
+    }
+    .coinFace{
+      position: relative;
+      z-index: 2;
+      font-size: 18px;
+      font-weight: 1000;
+      color:#2a1a00;
+      text-shadow: 0 1px 0 rgba(255,255,255,0.55);
+    }
+
+    .spinAnim{
+      animation: spin 0.25s linear infinite;
+    }
+    @keyframes spin{
+      to { transform: rotate(360deg); }
+    }
+
+    /* Winner */
+    #winner{
+      display:none;
+      font-size: 34px;
+      font-weight: 1000;
+      text-align:center;
+      letter-spacing: 0.2px;
+      padding: 10px 14px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.10);
+      box-shadow: 0 14px 40px rgba(0,0,0,0.35);
+    }
+    #statusText{
+      font-size: 14px;
+      color: rgba(244,246,255,0.85);
+      font-weight: 900;
+      text-align:center;
+    }
+
+    /* Confete (CSS) */
+    .confetti{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      overflow:hidden;
+      display:none;
+      z-index: 999998;
+    }
+    .confetti i{
+      position:absolute;
+      top:-14px;
+      width:10px;
+      height:16px;
+      opacity:.95;
+      animation: fall 1.6s linear infinite;
+      border-radius: 3px;
+      filter: drop-shadow(0 8px 10px rgba(0,0,0,0.25));
+    }
+    @keyframes fall{
+      to { transform: translateY(110vh) rotate(720deg); }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="topbar">
+      <div class="brand">
+        <div class="title">Rifa</div>
+        <div class="subtitle">Digite os nomes e rode quando tiver 5+</div>
+      </div>
+
+      <div class="keywordWrap" title="Opcional: digite uma palavra">
+        <input id="keywordInput" placeholder="Digite algo (opcional)" />
+        <div class="keywordPreview" id="keywordPreview">_</div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="panel">
+      <div class="panelHeader">
+        <div class="hint">Preencha os nomes (1 a 50).</div>
+        <div class="badge" id="countBadge">0/50 preenchidos</div>
+      </div>
+      <div class="list" id="list"></div>
+    </div>
+  </main>
+
+  <button id="spinBtn">rodar</button>
+
+  <div id="overlay">
+    <button id="closeBtn">X</button>
+    <div class="confetti" id="confetti"></div>
+
+    <div id="overlayInner">
+      <div class="coinWrap">
+        <div class="coin" id="coin">
+          <div class="coinFace" id="coinText">Rodando...</div>
+        </div>
+      </div>
+
+      <div id="statusText">Aguarde...</div>
+      <div id="winner"></div>
+    </div>
+  </div>
+
+  <script>
+    const listEl = document.getElementById("list");
+    const spinBtn = document.getElementById("spinBtn");
+    const countBadge = document.getElementById("countBadge");
+
+    const overlay = document.getElementById("overlay");
+    const closeBtn = document.getElementById("closeBtn");
+    const coin = document.getElementById("coin");
+    const coinText = document.getElementById("coinText");
+    const statusText = document.getElementById("statusText");
+    const winnerEl = document.getElementById("winner");
+
+    const confetti = document.getElementById("confetti");
+
+    const keywordInput = document.getElementById("keywordInput");
+    const keywordPreview = document.getElementById("keywordPreview");
+
+    // ===== Lista (50) =====
+    const inputs = [];
+    for (let i=1;i<=50;i++){
+      const row = document.createElement("div");
+      row.className = "row";
+
+      const label = document.createElement("div");
+      label.className = "label";
+      label.textContent = `Nome ${i}-`;
+
+      const inp = document.createElement("input");
+      inp.placeholder = "Escreva um nome";
+      inp.autocomplete = "off";
+
+      row.appendChild(label);
+      row.appendChild(inp);
+      listEl.appendChild(row);
+
+      inputs.push(inp);
+      inp.addEventListener("input", refreshUI);
+    }
+
+    function updateKeywordPreview(){
+      const len = (keywordInput.value || "").trim().length;
+      keywordPreview.textContent = len === 0 ? "_" : "_".repeat(len);
+    }
+    keywordInput.addEventListener("input", updateKeywordPreview);
+    updateKeywordPreview();
+
+    function getFilledNames(){
+      return inputs.map(i => (i.value||"").trim()).filter(v => v.length > 0);
+    }
+
+    function refreshUI(){
+      const filled = getFilledNames();
+      countBadge.textContent = `${filled.length}/50 preenchidos`;
+      spinBtn.style.display = filled.length >= 5 ? "block" : "none";
+    }
+    refreshUI();
+
+    // ===== Confete CSS =====
+    function startConfetti(){
+      confetti.innerHTML = "";
+      confetti.style.display = "block";
+      const colors = ["#ff3b30","#ffcc00","#34c759","#007aff","#af52de","#ff9500","#00d4ff","#7c5cff"];
+      const pieces = 70;
+
+      for (let i=0;i<pieces;i++){
+        const p = document.createElement("i");
+        p.style.left = (Math.random()*100) + "vw";
+        p.style.background = colors[(Math.random()*colors.length)|0];
+        p.style.animationDelay = (Math.random()*0.8) + "s";
+        p.style.animationDuration = (1.0 + Math.random()*1.4) + "s";
+        p.style.width = (8 + Math.random()*6) + "px";
+        p.style.height = (12 + Math.random()*10) + "px";
+        confetti.appendChild(p);
+      }
+    }
+    function stopConfetti(){
+      confetti.style.display = "none";
+      confetti.innerHTML = "";
+    }
+
+    // ===== Sorteio =====
+    let spinning = false;
+    const SPIN_MS = 2500; // rápido
+
+    function pickRandom(arr){
+      return arr[Math.floor(Math.random()*arr.length)];
+    }
+
+    function openOverlay(){
+      overlay.style.display = "block";
+      closeBtn.style.display = "none"; // só aparece no final
+      stopConfetti();
+
+      winnerEl.style.display = "none";
+      winnerEl.textContent = "";
+
+      coinText.textContent = "Rodando...";
+      statusText.textContent = "Girando...";
+      coin.classList.add("spinAnim");
+    }
+
+    function showResult(winner){
+      coin.classList.remove("spinAnim");
+      coinText.textContent = "SORTEADO";
+
+      winnerEl.textContent = winner;
+      winnerEl.style.display = "block";
+
+      statusText.textContent = "Resultado!";
+      closeBtn.style.display = "block";
+      startConfetti();
+    }
+
+    function closeOverlay(){
+      overlay.style.display = "none";
+      stopConfetti();
+      spinning = false;
+      spinBtn.disabled = false;
+    }
+    closeBtn.addEventListener("click", closeOverlay);
+
+    spinBtn.addEventListener("click", () => {
+      if (spinning) return;
+
+      const names = getFilledNames();
+      if (names.length < 5) return;
+
+      spinning = true;
+      spinBtn.disabled = true;
+
+      const winner = pickRandom(names);
+
+      openOverlay();
+
+      setTimeout(() => {
+        showResult(winner);
+      }, SPIN_MS);
+    });
+  </script>
+</body>
+</html>
